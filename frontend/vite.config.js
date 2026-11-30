@@ -1,14 +1,15 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-// Em desenvolvimento (npm run dev) as chamadas a /api vão para o FastAPI local.
-// Em produção o próprio FastAPI serve este build, então /api é o mesmo domínio.
+// Em desenvolvimento o Vite encaminha cada serviço para sua própria porta.
 export default defineConfig({
   plugins: [vue()],
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:8080',
+      '/api/pacientes': 'http://localhost:8001',
+      '/api/medicos': 'http://localhost:8002',
+      '/api/agenda': 'http://localhost:8003',
     },
   },
 })

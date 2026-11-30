@@ -53,7 +53,8 @@ async function enviar() {
   erro.value = ''
   carregando.value = true
   try {
-    const resposta = await api('/auth/cadastro', {
+    const servico = form.papel === 'medico' ? '/medicos' : '/pacientes'
+    const resposta = await api(`${servico}/auth/cadastro`, {
       method: 'POST',
       body: {
         papel: form.papel,

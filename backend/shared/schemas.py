@@ -4,29 +4,26 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 
-# ───────────── Auth ─────────────
-
 class CadastroIn(BaseModel):
     nome: str = Field(min_length=2, max_length=100)
     email: EmailStr
-    senha: str = Field(min_length=6, max_length=72)  # bcrypt só usa 72 bytes
+    senha: str = Field(min_length=6, max_length=72)
     papel: Literal["medico", "paciente"]
     especialidade: str | None = Field(default=None, max_length=80)
 
     @model_validator(mode="after")
-    def _especialidade_do_medico(self):
+    def validar_perfil(self):
         if self.papel == "medico":
-            esp = (self.especialidade or "").strip()
-            if not esp:
+            self.especialidade = (self.especialidade or "").strip()
+            if not self.especialidade:
                 raise ValueError("Informe a especialidade do médico.")
-            self.especialidade = esp
-        else:
+        elif self.especialidade:
             self.especialidade = None
         return self
 
 
 class LoginIn(BaseModel):
-    email: str
+    email: EmailStr
     senha: str
 
 
@@ -46,24 +43,20 @@ class TokenOut(BaseModel):
     usuario: UsuarioOut
 
 
-# ───────────── Médicos ─────────────
-
 class MedicoOut(BaseModel):
     id: int
     nome: str
-    especialidade: str | None = None
-    horarios_livres: int = 0  # horários livres de hoje em diante
+    especialidade: str
+    horarios_livres: int = 0
 
-
-# ───────────── Agenda ─────────────
 
 class SlotOut(BaseModel):
     id: int
     inicio: datetime
     fim: datetime
     livre: bool
-    minha: bool = False  # consulta marcada pelo usuário logado (paciente)
-    paciente_nome: str | None = None  # só aparece para o médico dono da agenda
+    minha: bool = False
+    paciente_nome: str | None = None
 
 
 class ConsultaOut(BaseModel):
@@ -81,7 +74,7 @@ class Faixa(BaseModel):
     fim: time
 
     @model_validator(mode="after")
-    def _fim_depois_do_inicio(self):
+    def fim_depois_inicio(self):
         if self.fim <= self.inicio:
             raise ValueError("Em cada faixa, o fim deve ser depois do início.")
         return self
@@ -90,19 +83,19 @@ class Faixa(BaseModel):
 class GerarSlotsIn(BaseModel):
     data_inicio: date
     data_fim: date
-    dias_semana: list[int] = Field(min_length=1)  # 0 = segunda ... 6 = domingo
+    dias_semana: list[int] = Field(min_length=1)
     faixas: list[Faixa] = Field(min_length=1, max_length=6)
     duracao_min: int = Field(ge=5, le=240)
 
     @field_validator("dias_semana")
     @classmethod
-    def _dias_validos(cls, v: list[int]) -> list[int]:
-        if any(d < 0 or d > 6 for d in v):
+    def dias_validos(cls, dias: list[int]) -> list[int]:
+        if any(dia < 0 or dia > 6 for dia in dias):
             raise ValueError("Dia da semana inválido.")
-        return sorted(set(v))
+        return sorted(set(dias))
 
     @model_validator(mode="after")
-    def _periodo(self):
+    def validar_periodo(self):
         if self.data_fim < self.data_inicio:
             raise ValueError("A data final deve ser igual ou depois da inicial.")
         if self.data_fim - self.data_inicio > timedelta(days=366):
@@ -112,4 +105,4 @@ class GerarSlotsIn(BaseModel):
 
 class GerarSlotsOut(BaseModel):
     criados: int
-    ignorados: int  # já existiam, se sobrepunham ou estavam no passado
+    ignorados: int

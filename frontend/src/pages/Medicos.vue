@@ -64,7 +64,7 @@ watch([busca, especialidade], () => {
 
 onMounted(async () => {
   try {
-    especialidades.value = await api('/especialidades')
+    especialidades.value = await api('/medicos/especialidades')
   } catch {
     /* o filtro de especialidade só fica vazio */
   }

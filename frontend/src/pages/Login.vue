@@ -35,10 +35,14 @@ async function enviar() {
   erro.value = ''
   carregando.value = true
   try {
-    const resposta = await api('/auth/login', {
-      method: 'POST',
-      body: { email: email.value, senha: senha.value },
-    })
+    const body = { email: email.value, senha: senha.value }
+    let resposta
+    try {
+      resposta = await api('/pacientes/auth/login', { method: 'POST', body })
+    } catch (e) {
+      if (e.status !== 401) throw e
+      resposta = await api('/medicos/auth/login', { method: 'POST', body })
+    }
     entrar(resposta)
     router.push(paginaInicial(resposta.usuario.papel))
   } catch (e) {

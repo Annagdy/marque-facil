@@ -1,7 +1,10 @@
 import { auth, sair } from './auth'
 
-// Todas as chamadas usam o caminho relativo /api (mesmo domínio em produção,
-// proxy do Vite em desenvolvimento). Nenhum endereço fixo no código.
+const API_BASES = {
+  '/pacientes': import.meta.env.VITE_PACIENTES_API_URL ?? '',
+  '/medicos': import.meta.env.VITE_MEDICOS_API_URL ?? '',
+  '/agenda': import.meta.env.VITE_AGENDA_API_URL ?? '',
+}
 
 export class ApiError extends Error {
   constructor(mensagem, status) {
@@ -21,7 +24,12 @@ function textoDoErro(detail) {
 }
 
 export async function api(caminho, { method = 'GET', body, params } = {}) {
-  let url = '/api' + caminho
+  const servico = Object.entries(API_BASES).find(([prefixo]) => caminho.startsWith(prefixo))
+  const base = servico?.[1] ?? ''
+  if (import.meta.env.PROD && !base) {
+    throw new ApiError(`URL do serviço ${servico?.[0].slice(1) ?? 'solicitado'} não configurada.`, 0)
+  }
+  let url = `${base.replace(/\/+$/, '')}/api${caminho}`
   if (params) {
     const qs = new URLSearchParams()
     for (const [chave, valor] of Object.entries(params)) {
@@ -57,7 +65,9 @@ export async function api(caminho, { method = 'GET', body, params } = {}) {
 
   if (!resposta.ok) {
     // Token expirado: volta para o login (exceto na própria tela de login/cadastro)
-    if (resposta.status === 401 && auth.token && !caminho.startsWith('/auth/')) {
+    const rotaDeAutenticacao =
+      caminho.startsWith('/pacientes/auth/') || caminho.startsWith('/medicos/auth/')
+    if (resposta.status === 401 && auth.token && !rotaDeAutenticacao) {
       sair()
       window.location.assign('/login')
     }

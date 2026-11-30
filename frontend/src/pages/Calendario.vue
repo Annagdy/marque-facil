@@ -283,7 +283,7 @@ async function carregar() {
   const ano = mes.value.getFullYear()
   const m = mes.value.getMonth()
   try {
-    slots.value = await api(`/medicos/${medicoId.value}/slots`, {
+    slots.value = await api(`/agenda/medicos/${medicoId.value}/slots`, {
       params: { inicio: chave(new Date(ano, m, 1)), fim: chave(new Date(ano, m + 1, 0)) },
     })
   } catch (e) {
@@ -323,14 +323,14 @@ async function executar(acao, mensagemOk) {
 }
 
 const marcar = (s) =>
-  executar(() => api(`/slots/${s.id}/marcar`, { method: 'POST' }), 'Consulta marcada com sucesso!')
+  executar(() => api(`/agenda/slots/${s.id}/marcar`, { method: 'POST' }), 'Consulta marcada com sucesso!')
 
 function cancelar(s) {
   if (!window.confirm('Cancelar esta consulta? O horário voltará a ficar livre.')) return
-  return executar(() => api(`/slots/${s.id}/cancelar`, { method: 'POST' }), 'Consulta cancelada.')
+  return executar(() => api(`/agenda/slots/${s.id}/cancelar`, { method: 'POST' }), 'Consulta cancelada.')
 }
 
-const remover = (s) => executar(() => api(`/slots/${s.id}`, { method: 'DELETE' }), 'Horário removido.')
+const remover = (s) => executar(() => api(`/agenda/slots/${s.id}`, { method: 'DELETE' }), 'Horário removido.')
 
 function proximos12Meses() {
   const fim = new Date()
@@ -360,7 +360,7 @@ async function gerar() {
   }
   gerando.value = true
   try {
-    const r = await api('/slots/gerar', {
+    const r = await api('/agenda/slots/gerar', {
       method: 'POST',
       body: {
         data_inicio: form.de,
