@@ -74,7 +74,7 @@ function hora(iso) {
 
 async function carregar() {
   try {
-    consultas.value = await api('/minhas-consultas')
+    consultas.value = await api('/agenda/minhas-consultas')
   } catch (e) {
     erro.value = e.message
   } finally {
@@ -87,7 +87,7 @@ async function cancelar(c) {
   erro.value = ''
   aviso.value = ''
   try {
-    await api(`/slots/${c.id}/cancelar`, { method: 'POST' })
+    await api(`/agenda/slots/${c.id}/cancelar`, { method: 'POST' })
     aviso.value = 'Consulta cancelada.'
   } catch (e) {
     erro.value = e.message

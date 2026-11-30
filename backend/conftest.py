@@ -1,2 +1,2 @@
-# Presença deste arquivo faz o pytest incluir a pasta backend/ no sys.path,
-# permitindo `import main`, `import slots_logic` etc. nos testes.
+# Presença deste arquivo faz o pytest incluir backend/ no sys.path para os
+# imports dos serviços e da lógica compartilhada nos testes.
